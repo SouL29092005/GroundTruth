@@ -1,6 +1,8 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes } from "react-router-dom";
-import { Toaster } from "sonner";
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { Toaster } from 'sonner'
+
+import { LandingPage } from "./pages/public/LandingPage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -17,6 +19,7 @@ export function App() {
       <BrowserRouter>
         <Routes>
           {/* Public Routes */}
+          <Route path="/" element={<LandingPage />} />
 
           {/* Protected Routes */}
 
