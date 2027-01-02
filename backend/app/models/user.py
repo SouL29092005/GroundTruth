@@ -10,13 +10,11 @@ from app.db.base import Base
 class User(Base):
     __tablename__ = "users"
 
-    # Primary key
     id: Mapped[int] = mapped_column(
         primary_key=True,
         index=True
     )
 
-    # Basic user information
     name: Mapped[str] = mapped_column(
         String(100),
         nullable=False
@@ -34,13 +32,11 @@ class User(Base):
         nullable=True
     )
 
-    # Authentication information
     hashed_password: Mapped[str] = mapped_column(
         String(255),
         nullable=False
     )
 
-    # User role: citizen, admin, or worker
     role: Mapped[str] = mapped_column(
         String(20),
         default="citizen",
@@ -48,7 +44,6 @@ class User(Base):
         nullable=False
     )
 
-    # Account status
     is_active: Mapped[bool] = mapped_column(
         Boolean,
         default=True,
@@ -56,7 +51,6 @@ class User(Base):
         nullable=False
     )
 
-    # Timestamps
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),
@@ -70,7 +64,6 @@ class User(Base):
         nullable=False
     )
 
-    # Role validation
     __table_args__ = (
         CheckConstraint(
             "role IN ('citizen', 'admin', 'worker')",
