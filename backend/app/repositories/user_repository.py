@@ -1,7 +1,7 @@
 
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import select, or_
 from sqlalchemy.orm import Session
 
 from app.models.user import User
@@ -50,11 +50,32 @@ def delete(db: Session, user: User) -> User:
 def get_all(
     db: Session,
     skip: int = 0,
-    limit: int = 100
+    limit: int = 100,
+    role: str | None = None,
+    is_active: bool | None = None,
+    search: str | None = None
 ) -> list[User]:
 
+    statement = select(User)
+
+    if role is not None:
+        statement = statement.where(User.role == role)
+
+    if is_active is not None:
+        statement = statement.where(User.is_active == is_active)
+
+    if search:
+        search_term = f"%{search.strip()}%"
+
+        statement = statement.where(
+            or_(
+                User.name.ilike(search_term),
+                User.email.ilike(search_term)
+            )
+        )
+
     statement = (
-        select(User)
+        statement
         .order_by(User.id)
         .offset(skip)
         .limit(limit)
