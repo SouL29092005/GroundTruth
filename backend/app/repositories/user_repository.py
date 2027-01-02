@@ -1,0 +1,63 @@
+
+from typing import Any
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.models.user import User
+
+
+def get_by_id(db: Session, user_id: int) -> User | None:
+    return db.get(User, user_id)
+
+
+def get_by_email(db: Session, email: str) -> User | None:
+    statement = select(User).where(User.email == email)
+    return db.scalar(statement)
+
+
+def create(db: Session, user_data: dict[str, Any]) -> User:
+    user = User(**user_data)
+
+    db.add(user)
+    db.flush()
+
+    return user
+
+
+def update(
+    db: Session,
+    user: User,
+    update_data: dict[str, Any]
+) -> User:
+
+    for key, value in update_data.items():
+        setattr(user, key, value)
+
+    db.flush()
+
+    return user
+
+
+def delete(db: Session, user: User) -> User:
+    user.is_active = False
+
+    db.flush()
+
+    return user
+
+
+def get_all(
+    db: Session,
+    skip: int = 0,
+    limit: int = 100
+) -> list[User]:
+
+    statement = (
+        select(User)
+        .order_by(User.id)
+        .offset(skip)
+        .limit(limit)
+    )
+
+    return list(db.scalars(statement).all())
