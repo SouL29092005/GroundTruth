@@ -59,3 +59,17 @@ class UserProfileResponse(UserResponse):
     phone: str | None
     created_at: datetime
     updated_at: datetime
+
+
+class PasswordChange(BaseModel):
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=8, max_length=128)
+
+
+class UserStatusUpdate(BaseModel):
+    is_active: bool
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"

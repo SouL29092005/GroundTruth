@@ -110,3 +110,40 @@ def deactivate_user(db: Session, user_id: int) -> User:
     except Exception:
         db.rollback()
         raise
+
+
+def update_user_status(
+    db: Session,
+    user_id: int,
+    is_active: bool
+) -> User:
+
+    user = user_repository.get_by_id(db, user_id)
+
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found."
+        )
+
+    if user.is_active == is_active:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="User already has the requested account status."
+        )
+
+    try:
+        user_repository.update(
+            db,
+            user,
+            {"is_active": is_active}
+        )
+
+        db.commit()
+        db.refresh(user)
+
+        return user
+
+    except Exception:
+        db.rollback()
+        raise
